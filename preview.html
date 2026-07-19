@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f1eb">
+  <meta name="description" content="SynFlux — independent frontend developer for product websites and interfaces.">
+  <title>SynFlux — Frontend developer</title>
+  <style>
+    :root{
+      --paper:#f4f1eb;
+      --ink:#171717;
+      --muted:#756f68;
+      --line:rgba(23,23,23,.13);
+      --accent:#b87547;
+      --dark:#171717;
+      --light:#f7f4ee;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      --ease:cubic-bezier(.16,1,.3,1);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden}
+    body.menu-open{overflow:hidden}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit;color:inherit}
+    svg{display:block}
+    ::selection{background:var(--accent);color:#fff}
+    .wrap{width:min(1440px,100%);margin:0 auto;padding-inline:clamp(24px,5vw,80px)}
+    .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:650}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+    .reveal.in{opacity:1;transform:none}
+
+    /* logo */
+    .logo{display:inline-flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;line-height:1}
+    .logo-mark{width:31px;height:24px;overflow:visible}
+    .logo-mark path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+    /* nav */
+    .nav{position:fixed;inset:0 0 auto;z-index:50;padding:25px 0;transition:background .35s ease,padding .35s ease,transform .45s var(--ease),color .25s ease}
+    .nav.scrolled{padding:15px 0;background:rgba(244,241,235,.88);backdrop-filter:blur(15px);border-bottom:1px solid rgba(23,23,23,.06)}
+    .nav.hidden{transform:translateY(-110%)}
+    .nav-inner{display:flex;justify-content:space-between;align-items:center;gap:30px}
+    .nav-actions{display:flex;align-items:center;gap:22px}
+    .nav-link{font-size:14px;position:relative}
+    .nav-link:after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+    .nav-link:hover:after{transform:scaleX(1);transform-origin:left}
+    .lang{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(255,255,255,.22)}
+    .lang button{border:0;background:transparent;border-radius:999px;padding:6px 9px;font-size:11px;letter-spacing:.08em;cursor:pointer;color:var(--muted)}
+    .lang button.active{background:var(--ink);color:var(--paper)}
+
+    /* hero */
+    .hero{min-height:100svh;display:flex;align-items:center;position:relative;overflow:hidden;padding:130px 0 82px}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(320px,5fr);gap:clamp(64px,8vw,132px);align-items:center}
+    .hero h1{font-family:var(--serif);font-size:clamp(54px,6.8vw,106px);font-weight:400;line-height:.98;letter-spacing:-.038em;margin:0;max-width:900px;text-wrap:balance}
+    .hero h1 .hero-line{display:block;white-space:nowrap}
+    .hero h1 em{font-weight:400;color:var(--accent)}
+    .hero-side{position:relative;z-index:2;max-width:440px;padding-top:26px;border-top:1px solid var(--line);justify-self:end}
+    .hero-side p{color:var(--muted);margin:0 0 30px;font-size:clamp(16px,1.25vw,18px);line-height:1.72}
+    .primary-link{display:inline-flex;align-items:center;gap:13px;font-weight:600;font-size:15px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+    .primary-link span{transition:transform .35s var(--ease)}
+    .primary-link:hover span{transform:translateX(7px)}
+    .hero-art{position:absolute;right:-15vw;top:5vh;width:min(55vw,820px);height:min(68vw,860px);pointer-events:none;opacity:.42}
+    .flow-line{position:absolute;right:0;width:100%;height:42%;border:1px solid rgba(23,23,23,.12);border-left:0;border-radius:52% 0 0 52%;transform:rotate(-7deg) skewY(-4deg)}
+    .flow-line.one{top:13%}.flow-line.two{top:31%;right:-7%;opacity:.72}.flow-line.three{top:49%;right:-13%;opacity:.4}
+    .flow-glow{position:absolute;width:45%;aspect-ratio:1;border-radius:50%;right:20%;top:33%;background:radial-gradient(circle,rgba(184,117,71,.18),transparent 68%);filter:blur(6px)}
+    .hero-meta{display:none}
+
+    /* section common */
+    section{position:relative}
+    .section-head{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,5vw,80px);padding:clamp(105px,13vw,180px) 0 clamp(55px,7vw,90px);border-top:1px solid var(--line)}
+    .section-head h2{font-family:var(--serif);font-size:clamp(39px,5.6vw,78px);font-weight:400;line-height:1.04;margin:0;letter-spacing:-.025em}
+    .section-head p{margin:12px 0 0;color:var(--muted);max-width:570px}
+
+    /* work */
+    .work{background:var(--dark);color:var(--light);padding-bottom:clamp(90px,12vw,160px)}
+    .work .section-head{border-color:rgba(255,255,255,.14)}
+    .work .eyebrow,.work .section-head p{color:#99948c}
+    .projects{display:grid;gap:1px;background:rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+    .project{background:var(--dark);display:grid;grid-template-columns:1fr 1fr;min-height:570px;overflow:hidden}
+    .project-copy{padding:clamp(45px,6vw,85px);display:flex;flex-direction:column;justify-content:space-between;gap:70px}
+    .project-index{font-size:11px;letter-spacing:.14em;color:#8f8b83}
+    .project h3{font-family:var(--serif);font-size:clamp(36px,4.8vw,68px);font-weight:400;line-height:1.03;margin:0 0 24px;letter-spacing:-.025em}
+    .project p{color:#aaa59d;max-width:500px;margin:0}
+    .project-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+    .project-meta span{font-size:11px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 10px;color:#bdb8b0}
+    .project-visual{position:relative;min-height:570px;overflow:hidden;background:#211f1d}
+    .project-visual:before,.project-visual:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.19);border-radius:50%}
+    .visual-ai:before{width:73%;aspect-ratio:1;left:12%;top:13%;box-shadow:0 0 80px rgba(184,117,71,.14)}
+    .visual-ai:after{width:42%;aspect-ratio:1;left:37%;top:35%;border-color:rgba(184,117,71,.75)}
+    .visual-chain:before{width:90%;height:38%;border-radius:50%;left:-5%;top:32%;transform:rotate(-13deg)}
+    .visual-chain:after{width:90%;height:38%;border-radius:50%;left:12%;top:41%;transform:rotate(13deg);border-color:rgba(184,117,71,.65)}
+    .visual-saas:before{width:70%;height:46%;border-radius:28px;left:15%;top:26%;transform:rotate(-7deg)}
+    .visual-saas:after{width:47%;height:30%;border-radius:20px;left:38%;top:40%;transform:rotate(7deg);border-color:rgba(184,117,71,.72)}
+    .visual-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)}
+
+    /* about */
+    .about-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(40px,6vw,96px);padding-bottom:clamp(110px,14vw,190px)}
+    .about-mark{align-self:start;position:sticky;top:150px}
+    .about-mark .big-logo{width:min(310px,70vw);height:auto;color:var(--accent);opacity:.94}
+    .about-mark .big-logo path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+    .about-copy{font-family:var(--serif);font-size:clamp(28px,3.55vw,49px);line-height:1.27;letter-spacing:-.018em}
+    .about-copy p{margin:0 0 34px}
+    .about-small{font-family:var(--sans);font-size:16px;line-height:1.8;color:var(--muted);max-width:610px}
+
+    /* services */
+    .service-list{border-top:1px solid var(--line);margin-bottom:clamp(110px,14vw,190px)}
+    .service{display:grid;grid-template-columns:minmax(48px,1fr) minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,48px);padding:32px 0;border-bottom:1px solid var(--line);align-items:start}
+    .service-num{font-size:12px;color:var(--muted);padding-top:8px}
+    .service h3{font-family:var(--serif);font-size:clamp(27px,3vw,42px);font-weight:400;margin:0;line-height:1.1}
+    .service p{color:var(--muted);max-width:440px;margin:4px 0 0}
+
+    /* process */
+    .process{background:#e9e4dc}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:clamp(100px,13vw,170px)}
+    .step{padding:34px 25px 0 0;min-height:270px;border-right:1px solid var(--line)}
+    .step:not(:first-child){padding-left:25px}
+    .step:last-child{border-right:0}
+    .step-num{font-size:12px;color:var(--accent);margin-bottom:68px}
+    .step h3{font-family:var(--serif);font-size:30px;font-weight:400;margin:0 0 15px}
+    .step p{color:var(--muted);font-size:15px;margin:0}
+
+    /* contact */
+    .contact{background:var(--dark);color:var(--light);min-height:100svh;display:grid;grid-template-rows:1fr auto;overflow:hidden}
+    .contact-inner{display:grid;grid-template-columns:minmax(0,8fr) minmax(300px,4fr);gap:clamp(40px,6vw,96px);align-items:end;padding-top:clamp(140px,15vw,210px);padding-bottom:clamp(80px,9vw,125px);position:relative;z-index:2}
+    .contact h2{font-family:var(--serif);font-weight:400;font-size:clamp(60px,7.4vw,118px);line-height:.92;letter-spacing:-.04em;margin:0;max-width:900px}
+    .contact h2 em{color:var(--accent);font-weight:400}
+    .contact-copy{align-self:end;padding-bottom:8px}
+    .contact p{color:#a9a49c;max-width:440px;margin:0 0 34px;font-size:17px;line-height:1.72}
+    .contact .primary-link{border-color:var(--light)}
+    .contact-flow{position:absolute;right:-19%;top:-12%;width:min(68vw,1080px);aspect-ratio:1;border:1px solid rgba(255,255,255,.075);border-radius:50%;box-shadow:0 0 130px rgba(184,117,71,.045);pointer-events:none}
+    .footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:32px;padding:26px 0;border-top:1px solid rgba(255,255,255,.15);color:#8f8b83;font-size:12px;position:relative;z-index:2}
+    .footer>span:last-child{text-align:right}
+    .footer .logo{color:var(--light);font-size:17px}
+    .footer .logo-mark{width:25px;height:19px}
+
+    @media(max-width:900px){
+      .nav-link{display:none}
+      .hero{align-items:center;padding-top:118px;padding-bottom:68px}
+      .hero-grid,.section-head,.about-grid,.contact-inner{grid-template-columns:1fr}
+      .hero-grid{gap:52px}
+      .hero h1{font-size:clamp(50px,12.6vw,82px);max-width:760px}
+      .hero h1 .hero-line{white-space:normal}
+      .hero-side{justify-self:start;max-width:520px;width:100%}
+      .hero-art{right:-48vw;top:8%;width:112vw;height:100vw;opacity:.28}
+      .section-head{gap:20px}
+      .project{grid-template-columns:1fr}
+      .project-copy{min-height:500px}
+      .project-visual{min-height:420px;order:-1}
+      .about-mark{position:relative;top:auto}
+      .about-mark .big-logo{width:170px}
+      .service{grid-template-columns:42px 1fr}
+      .service p{grid-column:2}
+      .steps{grid-template-columns:1fr 1fr}
+      .step:nth-child(2){border-right:0}
+      .step:nth-child(-n+2){border-bottom:1px solid var(--line)}
+      .contact-inner{align-items:start;padding-top:130px;padding-bottom:76px;gap:48px}
+      .contact-copy{padding-bottom:0}
+      .footer{grid-template-columns:1fr auto}
+      .footer>span:last-child{grid-column:1/-1;text-align:left}
+    }
+    @media(max-width:560px){
+      .nav{padding:18px 0}.nav.scrolled{padding:12px 0}
+      .logo{font-size:19px}.logo-mark{width:27px}
+      .nav-actions{gap:12px}
+      .hero{min-height:92svh;padding-bottom:54px}
+      .hero-grid{gap:42px}
+      .hero h1{font-size:clamp(46px,13.5vw,68px);line-height:1.01}
+      .hero-side{padding-top:22px}
+      .hero-side p{font-size:16px}
+      .project-copy{padding:38px 24px;min-height:450px}
+      .project-visual{min-height:340px}
+      .service{grid-template-columns:34px 1fr;gap:14px}
+      .steps{grid-template-columns:1fr}
+      .step,.step:not(:first-child){padding:30px 0;min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+      .step-num{margin-bottom:38px}
+      .contact{min-height:100svh}
+      .contact h2{font-size:clamp(52px,15vw,78px)}
+      .footer{grid-template-columns:1fr;gap:12px}
+      .footer>span:last-child{grid-column:auto}
+      .footer>span:nth-child(2){order:3}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a href="#top" class="logo" aria-label="SynFlux home">
+        <svg class="logo-mark" viewBox="0 0 34 26" aria-hidden="true">
+          <path d="M2 19C8 19 8.5 6.5 15 6.5H30"/>
+          <path d="M6 24C13 24 13.5 11.5 20 11.5H32"/>
+        </svg>
+        <span>SynFlux</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-link" href="#work" data-i18n="nav.work">Work</a>
+        <a class="nav-link" href="#about" data-i18n="nav.about">About</a>
+        <a class="nav-link" href="https://t.me/synfluxx" target="_blank" rel="noopener" data-i18n="nav.contact">Telegram</a>
+        <div class="lang" aria-label="Language selector">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ru">RU</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-art" aria-hidden="true"><div class="flow-glow"></div><div class="flow-line one"></div><div class="flow-line two"></div><div class="flow-line three"></div></div>
+      <div class="hero-meta">Independent frontend developer</div>
+      <div class="wrap hero-grid">
+        <h1 class="reveal" data-i18n-html="hero.title"><span class="hero-line">I design and build</span><span class="hero-line">websites and interfaces</span><span class="hero-line"><em>from idea to launch.</em></span></h1>
+        <div class="hero-side reveal">
+          <p data-i18n="hero.body">I handle design and frontend myself, so the idea does not get lost between people. You get one clear process and a finished website ready to launch.</p>
+          <a class="primary-link" href="https://t.me/synfluxx" target="_blank" rel="noopener"><span data-i18n="hero.cta">Tell me about your project</span><span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow reveal" data-i18n="work.label">Selected work</span>
+          <div class="reveal"><h2 data-i18n="work.title">Interfaces for products that need to be clear from the first screen.</h2><p data-i18n="work.intro">These are concept case studies that show how I approach structure, visuals and frontend. Real client work can replace them as the portfolio grows.</p></div>
+        </div>
+      </div>
+      <div class="projects">
+        <article class="project">
+          <div class="project-copy">
+            <span class="project-index">01 / AI</span>
+            <div><h3 data-i18n="projects.ai.title">Workspace for an AI product</h3><p data-i18n="projects.ai.body">A calmer interface for a tool with many controls. The main actions stay visible, secondary settings move out of the way, and the user always understands what happens next.</p><div class="project-meta"><span data-i18n="tags.design">Interface design</span><span data-i18n="tags.frontend">Frontend</span><span data-i18n="tags.motion">Motion</span></div></div>
+          </div>
+          <div class="project-visual visual-ai"><div class="visual-grid"></div></div>
+        </article>
+        <article class="project">
+          <div class="project-visual visual-chain"><div class="visual-grid"></div></div>
+          <div class="project-copy">
+            <span class="project-index">02 / WEB3</span>
+            <div><h3 data-i18n="projects.web3.title">Dashboard for a Web3 service</h3><p data-i18n="projects.web3.body">A dashboard that explains balances, actions and system states without hiding the technical detail. Built for people who should not need a manual before using the product.</p><div class="project-meta"><span data-i18n="tags.ux">UX structure</span><span data-i18n="tags.frontend">Frontend</span><span data-i18n="tags.data">Data UI</span></div></div>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-copy">
+            <span class="project-index">03 / SAAS</span>
+            <div><h3 data-i18n="projects.saas.title">Product page for a SaaS team</h3><p data-i18n="projects.saas.body">A product website that explains what the service does, shows the interface early and leads visitors to one clear action instead of making them search for it.</p><div class="project-meta"><span data-i18n="tags.website">Website</span><span data-i18n="tags.frontend">Frontend</span><span data-i18n="tags.responsive">Responsive</span></div></div>
+          </div>
+          <div class="project-visual visual-saas"><div class="visual-grid"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow reveal" data-i18n="about.label">About</span>
+          <div class="reveal"><h2 data-i18n="about.title">One person from first sketch to production code.</h2></div>
+        </div>
+        <div class="about-grid">
+          <div class="about-mark reveal">
+            <svg class="big-logo" viewBox="0 0 340 240" aria-hidden="true"><path d="M25 165C91 165 95 54 164 54H306"/><path d="M65 218C134 218 138 107 207 107H326"/></svg>
+          </div>
+          <div class="about-copy reveal">
+            <p data-i18n="about.lead">SynFlux is my independent frontend practice. I work with founders and small teams who need a website or interface that feels finished, not assembled.</p>
+            <div class="about-small"><p data-i18n="about.body1">I can start from a rough idea, an existing design or a product that needs a clearer presentation. I shape the structure, design the screens and write the frontend.</p><p data-i18n="about.body2">Working directly means fewer meetings, no handoff between designer and developer, and fewer surprises at the end.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow reveal" data-i18n="services.label">What I do</span>
+          <div class="reveal"><h2 data-i18n="services.title">Design and frontend for product websites and web interfaces.</h2></div>
+        </div>
+        <div class="service-list">
+          <div class="service reveal"><span class="service-num">01</span><h3 data-i18n="services.s1.title">Landing pages</h3><p data-i18n="services.s1.body">Clear structure, strong first screen and a page that leads visitors to the right action.</p></div>
+          <div class="service reveal"><span class="service-num">02</span><h3 data-i18n="services.s2.title">Product interfaces</h3><p data-i18n="services.s2.body">Dashboards, workspaces and account areas where complex actions stay understandable.</p></div>
+          <div class="service reveal"><span class="service-num">03</span><h3 data-i18n="services.s3.title">Frontend development</h3><p data-i18n="services.s3.body">Responsive, fast implementation with careful attention to typography, states and small details.</p></div>
+          <div class="service reveal"><span class="service-num">04</span><h3 data-i18n="services.s4.title">Motion and polish</h3><p data-i18n="services.s4.body">Subtle animation that helps navigation and makes the product feel more complete.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="process" id="process">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow reveal" data-i18n="process.label">Process</span>
+          <div class="reveal"><h2 data-i18n="process.title">A simple process without a long chain of approvals.</h2></div>
+        </div>
+        <div class="steps">
+          <div class="step reveal"><div class="step-num">01</div><h3 data-i18n="process.p1.title">Discuss</h3><p data-i18n="process.p1.body">We define the task, audience, scope and what the website needs to achieve.</p></div>
+          <div class="step reveal"><div class="step-num">02</div><h3 data-i18n="process.p2.title">Shape</h3><p data-i18n="process.p2.body">I prepare the structure and visual direction so we can agree on the important decisions early.</p></div>
+          <div class="step reveal"><div class="step-num">03</div><h3 data-i18n="process.p3.title">Build</h3><p data-i18n="process.p3.body">I write the frontend, add responsive behavior and refine interactions across devices.</p></div>
+          <div class="step reveal"><div class="step-num">04</div><h3 data-i18n="process.p4.title">Launch</h3><p data-i18n="process.p4.body">We check the final details, publish the project and make sure everything works as expected.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="contact-flow" aria-hidden="true"></div>
+      <div class="wrap contact-inner">
+        <h2 class="reveal" data-i18n-html="contact.title">Have a project?<br><em>Write to me.</em></h2>
+        <div class="contact-copy reveal">
+          <p data-i18n="contact.body">Send a short description, a reference or even an unfinished idea. I will reply with a few questions and tell you what the next step could be.</p>
+          <a class="primary-link" href="https://t.me/synfluxx" target="_blank" rel="noopener"><span data-i18n="contact.cta">Message on Telegram</span><span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="wrap footer">
+        <a href="#top" class="logo"><svg class="logo-mark" viewBox="0 0 34 26" aria-hidden="true"><path d="M2 19C8 19 8.5 6.5 15 6.5H30"/><path d="M6 24C13 24 13.5 11.5 20 11.5H32"/></svg><span>SynFlux</span></a>
+        <span>© 2026 SynFlux</span>
+        <span data-i18n="footer.note">Independent frontend developer</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (()=>{
+      const copy={
+        en:{
+          "nav.work":"Work","nav.about":"About","nav.contact":"Telegram",
+          "hero.title":'<span class="hero-line">I design and build</span><span class="hero-line">websites and interfaces</span><span class="hero-line"><em>from idea to launch.</em></span>',
+          "hero.body":"I handle both design and frontend. You work with one person, see progress clearly and receive a finished website ready to launch.",
+          "hero.cta":"Tell me about your project",
+          "work.label":"Selected work","work.title":"Interfaces for products that need to be clear from the first screen.","work.intro":"These are concept case studies that show how I approach structure, visuals and frontend. Real client work can replace them as the portfolio grows.",
+          "projects.ai.title":"Workspace for an AI product","projects.ai.body":"A calmer interface for a tool with many controls. The main actions stay visible, secondary settings move out of the way, and the user always understands what happens next.",
+          "projects.web3.title":"Dashboard for a Web3 service","projects.web3.body":"A dashboard that explains balances, actions and system states without hiding the technical detail. Built for people who should not need a manual before using the product.",
+          "projects.saas.title":"Product page for a SaaS team","projects.saas.body":"A product website that explains what the service does, shows the interface early and leads visitors to one clear action instead of making them search for it.",
+          "tags.design":"Interface design","tags.frontend":"Frontend","tags.motion":"Motion","tags.ux":"UX structure","tags.data":"Data UI","tags.website":"Website","tags.responsive":"Responsive",
+          "about.label":"About","about.title":"One person from first sketch to production code.","about.lead":"SynFlux is my independent frontend practice. I work with founders and small teams who need a website or interface that feels finished, not assembled.","about.body1":"I can start from a rough idea, an existing design or a product that needs a clearer presentation. I shape the structure, design the screens and write the frontend.","about.body2":"Working directly means fewer meetings, no handoff between designer and developer, and fewer surprises at the end.",
+          "services.label":"What I do","services.title":"Design and frontend for product websites and web interfaces.","services.s1.title":"Landing pages","services.s1.body":"Clear structure, strong first screen and a page that leads visitors to the right action.","services.s2.title":"Product interfaces","services.s2.body":"Dashboards, workspaces and account areas where complex actions stay understandable.","services.s3.title":"Frontend development","services.s3.body":"Responsive, fast implementation with careful attention to typography, states and small details.","services.s4.title":"Motion and polish","services.s4.body":"Subtle animation that helps navigation and makes the product feel more complete.",
+          "process.label":"Process","process.title":"A simple process without a long chain of approvals.","process.p1.title":"Discuss","process.p1.body":"We define the task, audience, scope and what the website needs to achieve.","process.p2.title":"Shape","process.p2.body":"I prepare the structure and visual direction so we can agree on the important decisions early.","process.p3.title":"Build","process.p3.body":"I write the frontend, add responsive behavior and refine interactions across devices.","process.p4.title":"Launch","process.p4.body":"We check the final details, publish the project and make sure everything works as expected.",
+          "contact.title":"Have a project?<br><em>Write to me.</em>","contact.body":"Send a short description, a reference or even an unfinished idea. I will reply with a few questions and tell you what the next step could be.","contact.cta":"Message on Telegram","footer.note":"Independent frontend developer"
+        },
+        ru:{
+          "nav.work":"Работы","nav.about":"Обо мне","nav.contact":"Telegram",
+          "hero.title":'<span class="hero-line">Делаю сайты</span><span class="hero-line">и интерфейсы</span><span class="hero-line"><em>от идеи до запуска.</em></span>',
+          "hero.body":"Сам отвечаю за дизайн и фронтенд. Вы работаете с одним человеком, видите понятный процесс и получаете готовый сайт без лишних согласований.",
+          "hero.cta":"Обсудить проект",
+          "work.label":"Избранные работы","work.title":"Интерфейсы для продуктов, которые должны быть понятны с первого экрана.","work.intro":"Ниже — концепты, на которых видно мой подход к структуре, дизайну и фронтенду. По мере появления реальных кейсов их можно будет заменить без переделки сайта.",
+          "projects.ai.title":"Рабочее пространство для AI-продукта","projects.ai.body":"Спокойный интерфейс для сервиса с большим количеством настроек. Главные действия всегда на виду, второстепенные не мешают, а пользователь понимает, что произойдёт дальше.",
+          "projects.web3.title":"Панель управления для Web3-сервиса","projects.web3.body":"Интерфейс, который понятно показывает баланс, действия и состояния системы, не пряча технические детали. Пользователю не нужна инструкция, чтобы начать работу.",
+          "projects.saas.title":"Продуктовый сайт для SaaS-команды","projects.saas.body":"Сайт, который быстро объясняет суть сервиса, рано показывает сам продукт и ведёт посетителя к одному понятному действию.",
+          "tags.design":"Дизайн интерфейса","tags.frontend":"Фронтенд","tags.motion":"Анимации","tags.ux":"UX-структура","tags.data":"Работа с данными","tags.website":"Сайт","tags.responsive":"Адаптивность",
+          "about.label":"Обо мне","about.title":"Один человек — от первого наброска до готового кода.","about.lead":"SynFlux — моя независимая практика. Я работаю с основателями и небольшими командами, которым нужен цельный сайт или интерфейс, а не набор разрозненных блоков.","about.body1":"Можно прийти с сырой идеей, готовым дизайном или уже работающим продуктом, который нужно подать понятнее. Я собираю структуру, проектирую экраны и пишу фронтенд.","about.body2":"Прямая работа означает меньше созвонов, отсутствие передачи между дизайнером и разработчиком и меньше сюрпризов в конце.",
+          "services.label":"Что я делаю","services.title":"Дизайн и фронтенд для продуктовых сайтов и веб-интерфейсов.","services.s1.title":"Лендинги","services.s1.body":"Понятная структура, сильный первый экран и страница, которая ведёт посетителя к нужному действию.","services.s2.title":"Продуктовые интерфейсы","services.s2.body":"Панели, рабочие пространства и личные кабинеты, где сложные действия остаются понятными.","services.s3.title":"Frontend-разработка","services.s3.body":"Быстрая адаптивная реализация с вниманием к типографике, состояниям и мелким деталям.","services.s4.title":"Анимации и полировка","services.s4.body":"Ненавязчивое движение, которое помогает навигации и делает продукт законченнее.",
+          "process.label":"Как проходит работа","process.title":"Простой процесс без длинной цепочки согласований.","process.p1.title":"Обсуждаем","process.p1.body":"Определяем задачу, аудиторию, объём и то, что сайт должен дать бизнесу.","process.p2.title":"Собираю направление","process.p2.body":"Готовлю структуру и визуальный подход, чтобы важные решения были понятны заранее.","process.p3.title":"Разрабатываю","process.p3.body":"Пишу фронтенд, добавляю адаптивность и довожу взаимодействия на разных устройствах.","process.p4.title":"Запускаем","process.p4.body":"Проверяем детали, публикуем проект и убеждаемся, что всё работает как нужно.",
+          "contact.title":"Есть проект?<br><em>Напишите мне.</em>","contact.body":"Пришлите короткое описание, референс или даже недоработанную идею. Я задам несколько вопросов и предложу понятный следующий шаг.","contact.cta":"Написать в Telegram","footer.note":"Независимый frontend-разработчик"
+        }
+      };
+      const nav=document.getElementById('nav');
+      let lastY=window.scrollY;
+      function setLang(lang){
+        if(!copy[lang]) lang='en';
+        document.documentElement.lang=lang;
+        document.querySelectorAll('[data-i18n]').forEach(el=>{const v=copy[lang][el.dataset.i18n];if(v!==undefined)el.textContent=v});
+        document.querySelectorAll('[data-i18n-html]').forEach(el=>{const v=copy[lang][el.dataset.i18nHtml];if(v!==undefined)el.innerHTML=v});
+        document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+        document.title=lang==='ru'?'SynFlux — Frontend-разработчик':'SynFlux — Frontend developer';
+        localStorage.setItem('synflux-lang',lang);
+      }
+      document.querySelectorAll('[data-lang]').forEach(btn=>btn.addEventListener('click',()=>setLang(btn.dataset.lang)));
+      const saved=localStorage.getItem('synflux-lang');
+      setLang(saved || (navigator.language.toLowerCase().startsWith('ru')?'ru':'en'));
+      const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');observer.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -35px'});
+      document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+      window.addEventListener('scroll',()=>{
+        const y=window.scrollY;
+        nav.classList.toggle('scrolled',y>40);
+        nav.classList.toggle('hidden',y>lastY && y>240);
+        lastY=y;
+      },{passive:true});
+    })();
+  </script>
+</body>
+</html>
